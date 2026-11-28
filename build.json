@@ -1,0 +1,7 @@
+{ "name": "Human Traffic AI", "version": "1.0.0",
+  "assemblies": [ { "name": "HumanTrafficAI", "target": "library", "sources": ["src/*.cs"],
+                    "refs": ["ScriptHookVDotNet3.dll"] } ],
+  "tests": [ { "name": "HumanTrafficTests", "sources": ["src/HumanTraffic.Core.cs", "src/HumanTraffic.LivingRoad.cs", "src/HumanTraffic.RoadLaw.cs", "tests/*.cs"] } ],
+  "script_types": [ { "assembly": "HumanTrafficAI", "type": "HumanTrafficAI.HumanTrafficScript" } ],
+  "package": { "scripts/HumanTrafficAI.dll": "build/HumanTrafficAI.dll", "scripts/HumanTrafficAI.ini": "HumanTrafficAI.ini" },
+  "runtime_files": ["scripts/HumanTrafficAI.log", "scripts/HumanTrafficAI.log.old"] }

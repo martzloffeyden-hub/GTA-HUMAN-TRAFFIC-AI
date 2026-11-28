@@ -1,0 +1,26 @@
+Human Traffic AI 1.0.0 - install
+
+60 driver personalities, self-starting street scenes, real speed limits and police stops
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV matching your game build
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+  - GTA V Legacy (Story Mode) with Script Hook V
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/HumanTrafficAI.dll
+     scripts/HumanTrafficAI.ini
+  3. Start story mode.
+
+CONTROLS
+  U                      Cycle mode: Realistic, Balanced, Chaos (no modifier keys held)
+  O                      Turn the mod on or off; also re-enables it after an error shutdown
+  I                      Show or hide the inspector HUD (counters and the closest driver's personality)
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-HUMAN-TRAFFIC-AI

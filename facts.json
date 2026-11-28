@@ -1,0 +1,286 @@
+{
+  "name": "Human Traffic AI",
+  "repo": "GTA-HUMAN-TRAFFIC-AI",
+  "assembly": "HumanTrafficAI",
+  "category": "city",
+  "tagline": "60 driver personalities, self-starting street scenes, real speed limits and police stops",
+  "summary": "Ambient NPC drivers get a personality, a mood and their own pace. They honk, flash indicators, brake briefly and answer each other without the player provoking anything. They follow the posted limit of the road they are on, make way for sirens, and the police occasionally pull over a speeding or drunk driver. A small sign near the minimap shows the limit and your speed.",
+  "highlights": [
+    "60 hand-tuned personalities in 15 families x 4 variants, three modes: Realistic, Balanced, Chaos",
+    "Autonomous director plays six NPC-to-NPC scenes (honk exchange, hesitation, quick departure...) unprompted",
+    "Posted limits from the street name: Fwy 105, Hwy 89, Rd 72, Blvd/Ave 64, other streets 48 km/h",
+    "Drunk drivers at night weave and ignore lights; distracted ones drift; everyone yields to sirens",
+    "Police pull over speeding or drunk NPCs: lights, kerb, officer walks to the window",
+    "FPS governor and bounded budgets scale decisions and scans down on a slow machine"
+  ],
+  "how_it_works": "A SHVDN script ticks every 180 ms. A scan registers up to MaxDrivers eligible ambient cars (not the player's, not missions, not emergency, no boats/aircraft/trains) with a DriverMemory and one of 60 profiles. A round-robin loop gives each actor a decision every DecisionIntervalMs: Perceive builds a TrafficSignals snapshot from natives, TrafficBrain.Sense picks one of 14 events, TrafficBrain.Think produces an action, cruise speed, driving flags, horn and temporary task from profile, mood, stress and mode. LivingRoadPolicy caps the speed by context, RoadLawPolicy bounds it by the road limit and weather, and Apply sets driver natives, optionally hands the car a TASK_VEHICLE_DRIVE_WANDER so the speed is observable, and triggers horns, brake pulses and indicators. A separate director schedules NPC-to-NPC scenes, and a Road Law state machine handles siren yielding and police traffic stops. All decision logic lives in game-free files covered by a console test bench.",
+  "controls": [
+    {
+      "keys": "U",
+      "action": "Cycle mode: Realistic, Balanced, Chaos (no modifier keys held)"
+    },
+    {
+      "keys": "O",
+      "action": "Turn the mod on or off; also re-enables it after an error shutdown"
+    },
+    {
+      "keys": "I",
+      "action": "Show or hide the inspector HUD (counters and the closest driver's personality)"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "ScriptHookVDotNet 3",
+      "version": "3.7.0 nightly (built against nightly.188)",
+      "required": true
+    },
+    {
+      "name": "GTA V Legacy (Story Mode)",
+      "version": "with Script Hook V",
+      "required": true
+    }
+  ],
+  "config": [
+    {
+      "section": "General",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Master switch at startup"
+    },
+    {
+      "section": "General",
+      "key": "DefaultMode",
+      "default": "Realistic",
+      "description": "Starting mode: Realistic, Balanced or Chaos (the code fallback is Balanced)"
+    },
+    {
+      "section": "General",
+      "key": "Notifications",
+      "default": "true",
+      "description": "Show the startup and key-press notifications"
+    },
+    {
+      "section": "General",
+      "key": "AlwaysShowHUD",
+      "default": "false",
+      "description": "Keep the inspector HUD visible"
+    },
+    {
+      "section": "General",
+      "key": "DebugLogging",
+      "default": "false",
+      "description": "Write per-decision lines to the log (verbose)"
+    },
+    {
+      "section": "Safety",
+      "key": "ProtectMissions",
+      "default": "true",
+      "description": "Skip vehicles owned by scripted missions"
+    },
+    {
+      "section": "Safety",
+      "key": "IgnoreEmergencyVehicles",
+      "default": "true",
+      "description": "Never manage police, ambulance and fire vehicles as traffic"
+    },
+    {
+      "section": "Behavior",
+      "key": "AllowHorn",
+      "default": "true",
+      "description": "Let NPCs sound their horns"
+    },
+    {
+      "section": "Behavior",
+      "key": "AllowTempBraking",
+      "default": "true",
+      "description": "Allow brief brake pulses and acceleration bursts"
+    },
+    {
+      "section": "Behavior",
+      "key": "OverrideAmbientWander",
+      "default": "true",
+      "description": "Give a subset of drivers a wander task so their speed and style show (bounded)"
+    },
+    {
+      "section": "Behavior",
+      "key": "MaxControlledWander",
+      "default": "23",
+      "description": "Maximum cars under that wander takeover at once (3-35)"
+    },
+    {
+      "section": "Behavior",
+      "key": "DrivingControlChancePercent",
+      "default": "85",
+      "description": "Base chance a driver is taken over, before mode and personality (0-100)"
+    },
+    {
+      "section": "Behavior",
+      "key": "StrongReactionRadiusMeters",
+      "default": "110.0",
+      "description": "Takeover only within this distance of the player (30-130)"
+    },
+    {
+      "section": "Autonomous",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Autonomous NPC-to-NPC street scenes without player provocation"
+    },
+    {
+      "section": "Performance",
+      "key": "RadiusMeters",
+      "default": "145.0",
+      "description": "Scan radius around the player (55-210)"
+    },
+    {
+      "section": "Performance",
+      "key": "MaxDrivers",
+      "default": "48",
+      "description": "Maximum tracked drivers (12-65)"
+    },
+    {
+      "section": "Performance",
+      "key": "ScanIntervalMs",
+      "default": "1200",
+      "description": "Time between vehicle scans (700-6000)"
+    },
+    {
+      "section": "Performance",
+      "key": "DecisionIntervalMs",
+      "default": "1550",
+      "description": "Minimum time between decisions for one driver (900-6000)"
+    },
+    {
+      "section": "Performance",
+      "key": "ForgetAfterMs",
+      "default": "22000",
+      "description": "Drop a driver not seen for this long (5000-60000)"
+    },
+    {
+      "section": "Performance",
+      "key": "MaxNeighborsToCheck",
+      "default": "24",
+      "description": "Neighbour cars examined per perception (8-40)"
+    },
+    {
+      "section": "Performance",
+      "key": "MaxDecisionsPerTick",
+      "default": "5",
+      "description": "Decisions per tick before the adaptive budget (1-6)"
+    },
+    {
+      "section": "LivingRoad",
+      "key": "FlowDynamics",
+      "default": "true",
+      "description": "Context speed: follow distance, jams, lights, rain, night, sirens, horn gate, scene variety"
+    },
+    {
+      "section": "LivingRoad",
+      "key": "NaturalTurnSignals",
+      "default": "true",
+      "description": "Light an indicator when a car visibly changes heading"
+    },
+    {
+      "section": "LivingRoad",
+      "key": "AdaptiveDirector",
+      "default": "true",
+      "description": "Scale scans, decisions and scenes to population and FPS"
+    },
+    {
+      "section": "LivingRoad",
+      "key": "SocialReplies",
+      "default": "true",
+      "description": "Nearby drivers answer horns and flashes according to personality"
+    },
+    {
+      "section": "LivingRoad",
+      "key": "TurnChecksPerCycle",
+      "default": "14",
+      "description": "Cars checked for turns every 850 ms (4-30)"
+    },
+    {
+      "section": "RoadLaw",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Speed limits, drunk and distracted drivers, siren yielding, police stops"
+    },
+    {
+      "section": "RoadLaw",
+      "key": "ShowSpeedLimit",
+      "default": "true",
+      "description": "Draw the limit and your speed near the minimap while driving"
+    }
+  ],
+  "bus": {
+    "publishes": [],
+    "reads": []
+  },
+  "tests": {
+    "count": 14,
+    "bench": "tests/HumanTraffic.Tests.cs",
+    "what": "Pure rules only: 60 unique profiles in 15 families, 12,600 decisions across all events and modes (finite sane speeds, at least three actions per profile), 54,000 autonomous scene selections, 9,041 LivingRoad checks (budgets, FPS governor, exclusions, speed bounds) and 22 Road Law checks. It does not exercise the game."
+  },
+  "stats": {
+    "cs_lines": 2326,
+    "source_files": 10
+  },
+  "status": {
+    "level": "field-tested",
+    "evidence": "HumanTrafficAI.log in the game scripts folder: 1,362 lines over 7 distinct days (2026-11-09 to 2026-11-16), 16 sessions logged by the V4 build, periodic STATS lines reaching 14,128 decisions in one session, zero errors; Road Law logged 3 police stops (1 drunk, 2 speeding). The matching DLL currently sits in a disabled-scripts folder, so the last logged session was 2026-11-16."
+  },
+  "compat": {
+    "legacy": "supported",
+    "enhanced_compile": "ok",
+    "enhanced_runtime": "untested"
+  },
+  "player_safety": "Never manages the player's own vehicle, mission entities or emergency vehicles, spawns nothing and causes no deliberate collision. Drunk-weave and drift steering are cleared when the player takes the wheel. Police stops are NPC-only and abort when the player gets a wanted level. The posted limit and the fine text are informational: the player is never fined or slowed.",
+  "limitations": [
+    "GTA V Legacy only; Enhanced compiles but has never been run",
+    "The wander takeover replaces a controlled car's own route and may interfere with mods that steer ambient cars",
+    "Road type comes from English street-name abbreviations returned by the game",
+    "Turn signals are inferred from heading changes, so some turns are missed",
+    "Police stops are rare, need a patrol car with a cop driver nearby, and the fine is only a message",
+    "INI is read at startup; hotkeys are fixed; no in-game FPS measurements are recorded in the project"
+  ],
+  "roadmap": [
+    "Reload the INI without restarting the game",
+    "Make the speed-limit table readable by other mods through an AppDomain key",
+    "Measure per-tick cost in game and tune the shipped Performance preset",
+    "Test under SHVDN Enhanced"
+  ],
+  "history": [
+    {
+      "date": "2026-11-09",
+      "event": "First logged in-game session of the early build (60 profiles, three modes)"
+    },
+    {
+      "date": "2026-11-10",
+      "event": "V3 autonomous NPC-to-NPC scenes; V3 DLL backed up"
+    },
+    {
+      "date": "2026-11-11",
+      "event": "V4 LivingRoad (flow dynamics, natural turn signals, adaptive director, social replies); FPS governor, pause handling, config NaN validation"
+    },
+    {
+      "date": "2026-11-14",
+      "event": "V5 Road Law realism upgrade: posted limits, drunk and distracted drivers, siren yielding, police traffic stops, speed-limit sign"
+    },
+    {
+      "date": "2026-11-16",
+      "event": "Last logged play session with the current build"
+    }
+  ],
+  "human_contributions": [
+    "Mission statement in the project notes: make traffic visibly alive without having to provoke NPCs with horns, collisions or blockages",
+    "Hard rule recorded in the docs: no new vehicle spawns; the mod acts only on existing ambient traffic",
+    "Hotkeys restricted to unmodified single keys, with no F-keys, so the mod coexists with a backup-dispatch mod",
+    "The shipped INI carries a lower-cost performance preset for the owner's mid-range laptop with integrated graphics",
+    "The realism upgrade defined the real US-style limits table (Fwy/Hwy/Rd/Blvd/street) and the night drunk and police-stop behaviours"
+  ],
+  "source_matched": "SHA-256 of HumanTrafficAI.dll in the project root (2d1f313e...4cf1e65b) equals the DLL in the disabled scripts folder (the game scripts folder no longer holds it); the older DLLs in BACKUP_INSTALLED (V3) and BACKUP_REFONTE (V4 before Road Law) differ. The root sources contain the V5 Road Law files and the project build report records the same hash. The project INI is identical to the INI in the game scripts folder.",
+  "excluded": [
+    "All DLL/EXE files and the old V3 and pre-Road-Law backups (binaries, superseded)",
+    "PATCH_*.ps1, ADD_INI_V4.ps1 and the V3/V4 install, rollback, restore and package scripts (one-off tooling with local paths, replaced by scripts/)",
+    "LIS_MOI.txt, README_FR_V4.md, V4_VERIFICATION.md and old reports (French, local paths, superseded by docs/ARCHITECTURE.md)",
+    "HumanTrafficAI.log and test report outputs (runtime data)"
+  ]
+}
